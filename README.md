@@ -308,12 +308,12 @@ Exemplo de erro padronizado (transição de status inválida → `409`):
 
 ## 🧪 Testes
 
-São **35 testes automatizados**, em três níveis:
+São **37 testes automatizados**, em três níveis:
 
 | Nível | Qtde | O que cobre |
 |---|:--:|---|
 | **Unitários (Java puro)** | 21 | Cálculo do score e pesos, créditos parciais, agregação de lacunas, apelidos do catálogo, extração de requisitos e a máquina de estados |
-| **Integração ponta a ponta** (`MockMvc` + JPA + H2 + Flyway) | 11 | Validação (400), conflitos (409), filtros combinados, sincronização de requisitos, ciclo de vida da candidatura, exclusão em cascata, estatísticas e alertas |
+| **Integração ponta a ponta** (`MockMvc` + JPA + H2 + Flyway) | 13 | Validação (400), conflitos (409), filtros combinados, sincronização de requisitos, ciclo de vida da candidatura, exclusão em cascata, estatísticas e alertas |
 | **Cenário de demonstração** | 3 | A carga de dados fictícios roda de ponta a ponta e produz exatamente as estatísticas, alertas e ranking esperados |
 
 ```bash
@@ -345,7 +345,7 @@ mvn verify      # o mesmo que o CI executa a cada push
 
 ## 🇺🇸 In short (English)
 
-**VagaRadar** is a Spring Boot 3 / Java 17 REST API for managing a job search: opportunities, applications (with a validated status state machine), selection stages, interviews, contacts, deadline alerts and funnel statistics. Its differentiator is a **deterministic skill-gap engine** (no AI) that scores each job against the user's declared skills, ranks all jobs by fit and suggests what to study first, with a rule-based requirement extractor designed to be swapped or complemented by an LLM later. Persistence uses Flyway-versioned SQL on H2 (zero-config) or PostgreSQL (Docker Compose); the API is documented with OpenAPI/Swagger UI and covered by 35 automated tests.
+**VagaRadar** is a Spring Boot 3 / Java 17 REST API for managing a job search: opportunities, applications (with a validated status state machine), selection stages, interviews, contacts, deadline alerts and funnel statistics. Its differentiator is a **deterministic skill-gap engine** (no AI) that scores each job against the user's declared skills, ranks all jobs by fit and suggests what to study first, with a rule-based requirement extractor designed to be swapped or complemented by an LLM later. Persistence uses Flyway-versioned SQL on H2 (zero-config) or PostgreSQL (Docker Compose); the API is documented with OpenAPI/Swagger UI and covered by 37 automated tests.
 
 Quick start: `mvn spring-boot:run -Dspring-boot.run.profiles=demo` → http://localhost:8080/swagger-ui.html
 

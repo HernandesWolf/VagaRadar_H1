@@ -2,7 +2,7 @@
 
 # 📡 VagaRadar
 
-![VagaRadar — Career Intelligence](docs/vagaradar-banner.svg)
+<img src="docs/vagaradar-banner.svg" alt="VagaRadar — Career Intelligence" width="640" />
 
 **Seu radar de oportunidades: organize a busca por emprego e descubra _o que falta aprender_ para cada vaga.**
 

@@ -4,79 +4,38 @@
 
 <img src="docs/vagaradar-banner.svg" alt="VagaRadar — Career Intelligence" width="640" />
 
-**Seu radar de oportunidades: organize a busca por emprego e descubra _o que falta aprender_ para cada vaga.**
+**Organize a busca por emprego e descubra, com números, o que falta aprender para cada vaga.**
 
 [![CI](https://github.com/HernandesWolf/VagaRadar_H1/actions/workflows/ci.yml/badge.svg)](https://github.com/HernandesWolf/VagaRadar_H1/actions/workflows/ci.yml)
 ![Java](https://img.shields.io/badge/Java-17-orange?logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Flyway](https://img.shields.io/badge/Flyway-migrations-CC0200?logo=flyway&logoColor=white)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-Swagger%20UI-85EA2D?logo=swagger&logoColor=black)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20(Docker)-4169E1?logo=postgresql&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-[Demonstração](#-frontend) · [O problema](#-o-problema) · [O diferencial](#-o-diferencial-análise-de-lacunas) · [Teste em 2 minutos](#-teste-em-2-minutos) · [Arquitetura](#-arquitetura) · [API](#-api) · [Testes](#-testes) · [Roadmap](#-roadmap)
+[Status](#status-do-projeto) · [O diferencial](#o-diferencial-análise-de-lacunas) · [Como rodar](#como-rodar) · [API](#api) · [Arquitetura](#arquitetura) · [Testes e CI](#testes-e-ci) · [Limitações e roadmap](#limitações-e-roadmap)
 
 </div>
 
 ---
 
-## 🎯 O problema
+## Status do projeto
 
-Quem procura emprego acompanha dezenas de vagas ao mesmo tempo: datas-limite, etapas do processo seletivo, entrevistas, recrutadores, retornos. Tudo acaba espalhado entre e-mails, planilhas e abas do navegador, e o que se perde ali são oportunidades.
+Projeto de portfólio e uso individual/local, em evolução. Não é um serviço público multiusuário: a versão atual **não tem autenticação nem isolamento entre usuários** (detalhes em [Limitações e roadmap](#limitações-e-roadmap)). Os dados do perfil `demo` são **fictícios** — empresas, pessoas e vagas inventadas para demonstração.
 
-O **VagaRadar** centraliza esse processo em uma API REST e vai além de "guardar vagas": ele **compara os requisitos de cada vaga com as suas competências** e mostra, com números, onde você já é competitivo e **o que estudar primeiro**.
+## O problema
 
-## ✨ O diferencial: análise de lacunas
+Quem procura emprego acompanha dezenas de vagas ao mesmo tempo: prazos, etapas, entrevistas, contatos e retornos, espalhados entre e-mails, planilhas e abas do navegador. O VagaRadar centraliza esse acompanhamento em uma API REST com interface web leve e vai além de "guardar vagas": **compara os requisitos de cada vaga com as competências declaradas** e mostra onde você já é competitivo e o que estudar primeiro.
+
+## O diferencial: análise de lacunas
 
 Você declara o que sabe (com nível), cadastra a vaga com seus requisitos, e o motor responde:
 
-- **Quão aderente** você está a cada vaga (score de 0 a 100 e um veredito);
-- **Quais requisitos faltam** (separando obrigatórios de desejáveis) e quais precisam de **mais nível**;
-- **Um ranking** de todas as vagas, da mais para a menos aderente;
-- **Prioridades de estudo**: as tecnologias que mais aparecem como obrigatórias nas vagas em aberto em que você tem lacuna.
+- **Score de aderência** de 0 a 100, com veredito;
+- **Requisitos faltando**, separando obrigatórios de desejáveis, e os que precisam de **mais nível**;
+- **Ranking** de todas as vagas, da mais para a menos aderente;
+- **Prioridades de estudo**: tecnologias que mais aparecem como obrigatórias nas vagas em que há lacuna.
 
-O motor é **100% determinístico (sem IA)**: mesmo input, mesmo resultado, fácil de auditar e de testar. Isso foi proposital: é a base sobre a qual uma camada de LLM pode ser acoplada depois, com resultados revisáveis pelo usuário (veja o [Roadmap](#-roadmap)).
-
-### Exemplo real (dados da demonstração)
-
-`GET /api/jobs/2/gap-analysis`, vaga _Analista de Desenvolvimento Backend_ do cenário de demonstração:
-
-```jsonc
-{
-  "jobId": 2,
-  "title": "Analista de Desenvolvimento Backend",
-  "company": "Vetor Bank",
-  "report": {
-    "score": 47,
-    "verdict": "Aderência parcial",
-    "metCount": 1, "partialCount": 3, "missingCount": 3,
-    "missingMandatory": ["Kafka"],
-    "missingOptional": ["AWS", "Kubernetes"],
-    "toImprove": ["Java", "Spring Boot", "PostgreSQL"],
-    "results": [
-      { "name": "Java",        "mandatory": true,  "requiredLevel": "ADVANCED",     "userLevel": "INTERMEDIATE", "status": "PARTIAL", "credit": 0.67 },
-      { "name": "Spring Boot", "mandatory": true,  "requiredLevel": "INTERMEDIATE", "userLevel": "BEGINNER",     "status": "PARTIAL", "credit": 0.5  },
-      { "name": "Kafka",       "mandatory": true,  "requiredLevel": "BEGINNER",     "userLevel": null,           "status": "MISSING", "credit": 0.0  }
-      // ... (demais requisitos omitidos)
-    ]
-  }
-}
-```
-
-E o ranking das 8 vagas da demonstração, para o mesmo perfil:
-
-| Score | Vaga | Veredito | Obrigatório faltando |
-|:--:|---|---|---|
-| **100** | Desenvolvedor Java Júnior · Aurora Sistemas | Excelente aderência | — |
-| **100** | Analista de Sistemas · Maré Tecnologia | Excelente aderência | — |
-| **100** | Estagiário de Desenvolvimento · Faísca Labs | Excelente aderência | — |
-| **82** | Engenheiro de Software Júnior · Órbita Logística | Boa aderência | — |
-| **69** | Desenvolvedor Backend Java · Pixel Saúde | Boa aderência | MySQL |
-| **60** | Desenvolvedor Python Júnior · Cais Dados | Aderência parcial | Python |
-| **47** | Analista de Desenvolvimento Backend · Vetor Bank | Aderência parcial | Kafka |
-| **47** | Desenvolvedor Full Stack Pleno · Nimbus Cloud | Aderência parcial | React, TypeScript |
-
-> As empresas e pessoas da demonstração são **fictícias**.
+O motor é **determinístico, sem IA**: mesmo input, mesmo resultado — fácil de auditar e testar. Uma camada de LLM pode ser acoplada depois, como sugestão revisável (ver roadmap).
 
 ### Como o score é calculado
 
@@ -84,19 +43,34 @@ E o ranking das 8 vagas da demonstração, para o mesmo perfil:
 |---|---|
 | Seu nível **≥** o exigido | 100% (`MET`) |
 | Seu nível **<** o exigido | proporcional: `nívelSeu / nívelExigido` (`PARTIAL`) |
-| Você não declarou a competência | 0% (`MISSING`) |
+| Competência não declarada | 0% (`MISSING`) |
 
-`score = Σ(peso × crédito) / Σ(pesos) × 100`, onde **obrigatório pesa 3** e **desejável pesa 1**. Níveis: `BEGINNER (1) < INTERMEDIATE (2) < ADVANCED (3)`.
+`score = Σ(peso × crédito) / Σ(pesos) × 100`, com **obrigatório pesando 3** e **desejável pesando 1**. Níveis: `BEGINNER (1) < INTERMEDIATE (2) < ADVANCED (3)`.
 
-Para a comparação não falhar por grafia, existe um **catálogo de tecnologias com apelidos**: `Spring-Boot`, `springboot` e `Spring Boot` são a mesma coisa; `postgres` → PostgreSQL; `k8s` → Kubernetes; `js` → JavaScript.
+Para a comparação não falhar por grafia, um **catálogo de tecnologias com apelidos** normaliza os nomes: `Spring-Boot`, `springboot` e `Spring Boot` são a mesma coisa; `postgres` → PostgreSQL; `k8s` → Kubernetes; `js` → JavaScript.
 
-### Extração de requisitos a partir do texto da vaga
+### Extração de requisitos do texto da vaga
 
-Cole a descrição da vaga em `POST /api/jobs/extract-requirements` e receba **sugestões** de requisitos (a evidência da frase vem junto, para você revisar antes de salvar). As regras reconhecem seções como _"Diferenciais"_ (→ opcional), marcadores como _"é um plus"_, e níveis como _"noções"_, _"experiência"_ ou _"sólido conhecimento"_. É a mesma interface que um LLM poderia assumir no futuro.
+`POST /api/jobs/extract-requirements` recebe a descrição da vaga e devolve **sugestões** de requisitos com a frase de evidência, para revisão antes de salvar. As regras reconhecem seções como _"Diferenciais"_ (→ opcional), marcadores como _"é um plus"_ e níveis como _"noções"_, _"experiência"_ ou _"sólido conhecimento"_.
 
-## 🚀 Teste em 2 minutos
+## Funcionalidades implementadas
 
-### Opção 1: Docker (API + PostgreSQL)
+| Área | O que existe hoje |
+|---|---|
+| **Oportunidades** | CRUD de vagas (empresa, cargo, localidade, modalidade `REMOTE`/`HYBRID`/`ONSITE`, faixa salarial, link, descrição, prazo) com requisitos obrigatórios/desejáveis e nível mínimo; atualizar a vaga sincroniza os requisitos por diferença |
+| **Busca** | Filtros combinados: texto livre, tecnologia (várias, com AND), localidade, modalidade e salário mínimo; ordenação por whitelist e paginação |
+| **Candidaturas** | Uma por vaga, com máquina de estados validada (transição inválida → HTTP 409 explicando o que é permitido) |
+| **Processo seletivo** | Etapas, entrevistas e contatos por candidatura (CRUD via API) |
+| **Alertas** | Calculados sob demanda: prazo sem candidatura, entrevista próxima, follow-up vencido, etapa atrasada e candidatura parada; ordenados por severidade (`CRITICAL`/`WARNING`/`INFO`) |
+| **Estatísticas** | Funil (enviadas → respostas → entrevistas → propostas), taxas, distribuição por status/modalidade e tecnologias mais pedidas |
+| **Análise de lacunas** | Score por vaga, ranking, prioridades de estudo e extração de requisitos do texto |
+| **Interface web** | HTML/CSS/JavaScript puro servido pelo próprio Spring Boot (mesma origem, sem build de front): painel com indicadores/funil/alertas, vagas, candidaturas, análise de lacunas e competências; layout responsivo |
+
+## Como rodar
+
+### Opção 1 — Docker (API + PostgreSQL 16)
+
+Requer Docker com Compose.
 
 ```bash
 git clone https://github.com/HernandesWolf/VagaRadar_H1.git
@@ -104,118 +78,60 @@ cd VagaRadar_H1
 docker compose up --build
 ```
 
-### Opção 2: Maven + interface web integrada (H2 em arquivo)
+A API sobe em `http://localhost:8080` (o Compose publica a porta apenas em `127.0.0.1`, já que a API atual não tem autenticação) com o perfil `postgres` e dados de demonstração.
 
-Requer **JDK 17+** e **Maven 3.9+**.
+### Opção 2 — Maven com H2 (sem instalar banco)
+
+Requer **JDK 17+** e **Maven 3.9+**. O banco padrão é H2 em arquivo (`./data/`), com o esquema criado pelas migrações Flyway.
 
 ```bash
-# Com dados de demonstração
+# Com dados de demonstração fictícios (banco separado)
 mvn spring-boot:run -Dspring-boot.run.profiles=demo
 
 # Ou banco vazio
 mvn spring-boot:run
 ```
 
-Acesse **http://localhost:8080**. O Spring Boot entrega a interface e a API na mesma origem. Não é necessário Node.js, npm, React, build separado ou configuração de CORS.
-
 ### Endpoints úteis
 
 | O quê | Onde |
 |---|---|
 | Interface web | http://localhost:8080 |
-| Swagger UI | http://localhost:8080/swagger-ui.html |
+| Swagger UI (OpenAPI) | http://localhost:8080/swagger-ui.html |
 | Health check | http://localhost:8080/actuator/health |
 | Ranking de aderência | http://localhost:8080/api/gap-analysis/ranking |
 | Estatísticas | http://localhost:8080/api/stats |
 | Alertas | http://localhost:8080/api/alerts |
 
-> **VS Code:** o repositório já traz `.vscode/launch.json`. Instale o _Extension Pack for Java_ e use **Run and Debug → VagaRadar (com dados de demonstração)**. O arquivo [`docs/api-examples.http`](docs/api-examples.http) contém exemplos de chamadas à API.
+Exemplos de chamadas estão em [`docs/api-examples.http`](docs/api-examples.http). No VS Code, o repositório traz `.vscode/launch.json` (configuração "VagaRadar (com dados de demonstração)").
 
-## 🖥️ Frontend
+### Variáveis de ambiente
 
-A interface é propositalmente enxuta: **HTML5, CSS3 e JavaScript puro**, localizada em `src/main/resources/static` e servida pelo Spring Boot. O foco técnico do projeto permanece no backend Java/Spring Boot.
+Nomes reconhecidos pela aplicação/Compose (valores ficam fora do repositório; os padrões do código são apenas para desenvolvimento local):
 
-- Painel com indicadores, funil e alertas reais da API.
-- Consulta paginada (até 100 por página), cadastro, edição completa — inclusive requisitos — e exclusão de vagas.
-- Registro, edição de datas/anotações e exclusão de candidaturas; mudanças de status respeitam as transições definidas no backend.
-- Análise de aderência e lacunas por oportunidade.
-- Cadastro e manutenção de competências.
-- Layout responsivo para desktop e celular.
-
-Não existe um segundo servidor frontend: a página e os endpoints usam a mesma origem (`localhost:8080`).
-
-> **Segurança:** o backend atual ainda não implementa autenticação/autorização. Mantenha a aplicação em ambiente local ou protegido até implementar controle de acesso.
-
-## 🧩 Funcionalidades
-
-| Funcionalidade | Como funciona |
+| Variável | Uso |
 |---|---|
-| **Cadastro de oportunidades** | Empresa, cargo, localidade, modalidade (`REMOTE`/`HYBRID`/`ONSITE`), faixa salarial, link, descrição, prazo e requisitos |
-| **Requisitos por vaga** | Obrigatório ou desejável, com nível mínimo. Na interface, use `*` para obrigatório e `[BEGINNER]`, `[INTERMEDIATE]` ou `[ADVANCED]` para o nível mínimo. Atualizar a vaga _sincroniza_ os requisitos por diferença |
-| **Acompanhamento de candidaturas** | Uma por vaga; status controlado por máquina de estados (veja abaixo) |
-| **Etapas do processo seletivo** | Triagem, teste técnico, entrevistas… cada uma com status e prazo |
-| **Entrevistas e contatos** | Data/hora, tipo, entrevistador, local/link, feedback; contatos (recrutador, gestor…) por candidatura |
-| **Alertas de prazos** | Calculados sob demanda: prazo de vaga ainda sem candidatura, entrevista próxima, follow-up vencido, etapa atrasada e candidatura parada há muitos dias. Ordenados por severidade (`CRITICAL`/`WARNING`/`INFO`) |
-| **Estatísticas** | Funil (enviadas → respostas → entrevistas → propostas), taxas de resposta/entrevista/proposta, distribuição por status e modalidade, tecnologias mais pedidas |
-| **Filtros** | Texto livre, **tecnologia** (várias, com AND), **localidade**, **modalidade**, salário mínimo; ordenação por whitelist e paginação |
-| **Análise de lacunas** | Score por vaga, ranking e prioridades de estudo (seção acima) |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Conexão PostgreSQL no perfil `postgres` |
+| `SPRING_PROFILES_ACTIVE` | Perfil ativo (o Compose define `postgres`) |
+| `VAGARADAR_DEMO_DATA` | Carga de dados de demonstração no Compose |
 
-### Escopo e limitações da versão atual
+## API
 
-O VagaRadar está em evolução e, nesta versão, foi desenvolvido como uma aplicação de uso individual para demonstração e aprendizado de arquitetura backend.
+Documentação interativa completa no Swagger UI (`/swagger-ui.html`). Resumo dos recursos:
 
-- **Não possui autenticação ou autorização**: os endpoints não exigem login.
-- **Não possui isolamento entre usuários**: os dados pertencem a uma única instância da aplicação.
-- **Não deve ser exposto diretamente à internet nem receber dados pessoais ou sensíveis** sem a implementação prévia de controles de segurança.
+| Recurso | Endpoints |
+|---|---|
+| **Competências** | `GET/POST /api/skills` · `PUT/DELETE /api/skills/{id}` |
+| **Vagas** | `GET/POST /api/jobs` · `GET/PUT/DELETE /api/jobs/{id}` |
+| **Análise de lacunas** | `GET /api/jobs/{id}/gap-analysis` · `GET /api/gap-analysis/ranking` · `GET /api/gap-analysis/study-priorities` |
+| **Extração de requisitos** | `POST /api/jobs/extract-requirements` |
+| **Candidaturas** | `GET/POST /api/applications` · `GET/PUT/DELETE /api/applications/{id}` · `POST /api/applications/{id}/status` |
+| **Etapas / entrevistas / contatos** | `GET/POST /api/applications/{id}/stages` (idem `interviews`, `contacts`) · `PUT/DELETE …/{itemId}` |
+| **Painel** | `GET /api/stats` · `GET /api/alerts` |
 
-Autenticação com Spring Security/JWT e suporte multiusuário estão registrados no roadmap.
+Erros seguem o formato `ProblemDetail` (RFC 7807): 400 para validação (com erro por campo), 404 para recurso inexistente e 409 para regra de negócio — por exemplo, uma transição de status não permitida.
 
-### Máquina de estados da candidatura
-
-Transições incoerentes (ex.: "aceitar" uma proposta que nunca existiu) são recusadas com **HTTP 409** e uma mensagem explicando o que é permitido a partir do estado atual.
-
-```mermaid
-stateDiagram-v2
-    [*] --> WISHLIST
-    [*] --> APPLIED
-    WISHLIST --> APPLIED
-    APPLIED --> SCREENING
-    APPLIED --> INTERVIEWING
-    SCREENING --> INTERVIEWING
-    INTERVIEWING --> OFFER
-    OFFER --> ACCEPTED
-    WISHLIST --> WITHDRAWN
-    APPLIED --> REJECTED
-    SCREENING --> REJECTED
-    INTERVIEWING --> REJECTED
-    OFFER --> REJECTED
-    APPLIED --> WITHDRAWN
-    SCREENING --> WITHDRAWN
-    INTERVIEWING --> WITHDRAWN
-    OFFER --> WITHDRAWN
-    ACCEPTED --> [*]
-    REJECTED --> [*]
-    WITHDRAWN --> [*]
-```
-
-### Como as taxas são definidas
-
-Todas as taxas consideram só candidaturas **efetivamente enviadas** (itens na lista de desejos não contam):
-
-- **Resposta:** a empresa reagiu (triagem, entrevista, proposta ou recusa) ou há entrevista registrada;
-- **Entrevista:** status `INTERVIEWING`/`OFFER`/`ACCEPTED` ou ao menos uma entrevista registrada;
-- **Proposta:** status `OFFER` ou `ACCEPTED`.
-
-## 🏗️ Arquitetura
-
-```mermaid
-flowchart LR
-    C([Cliente / Swagger UI]) --> W["web<br/>Controllers + DTOs<br/>validação e erros RFC 7807"]
-    W --> S["service<br/>regras de negócio<br/>transações"]
-    S --> R["repository<br/>Spring Data JPA<br/>+ Specifications"]
-    R --> DB[("H2 ou PostgreSQL<br/>esquema via Flyway")]
-    S --> A["analysis<br/>GapAnalyzer · SkillCatalog<br/>RequirementExtractor<br/><b>Java puro, sem Spring</b>"]
-```
+## Arquitetura
 
 ```text
 src/main/java/com/vagaradar
@@ -227,135 +143,59 @@ src/main/java/com/vagaradar
 └── config/       Beans, OpenAPI e carga de dados de demonstração
 ```
 
-### Decisões de projeto
+Decisões que valem destacar:
 
-| Decisão | Por quê |
-|---|---|
-| **Motor de análise em Java puro** (pacote `analysis`) | Regra de negócio central isolada do framework: testável com JUnit simples, sem subir contexto Spring |
-| **Regras determinísticas antes de IA** | Resultado explicável e reproduzível; a IA entra depois como _sugestão revisável_, não como fonte de verdade |
-| **Flyway em vez de `ddl-auto`** | Esquema versionado e auditável; o mesmo SQL roda em H2 (modo PostgreSQL) e em PostgreSQL |
-| **H2 por padrão, PostgreSQL via perfil/Docker** | Qualquer pessoa roda o projeto em segundos, sem instalar banco |
-| **DTOs como `record`** | Imutáveis e concisos; as entidades JPA nunca vazam para a API |
-| **Erros em `ProblemDetail` (RFC 7807)** | Contrato de erro padronizado: 400 (validação, com erro por campo), 404, 409 (regra de negócio) |
-| **`Clock` injetável** | Regras que dependem de "hoje" (alertas, datas de candidatura) ficam testáveis |
-| **Alertas calculados sob demanda** | Sem agendador nem estado duplicado: o alerta sempre reflete os dados atuais |
-| **Ordenação por whitelist** | Evita expor nomes internos de campos e injeção via parâmetro `sortBy` |
-| **`open-in-view: false`** | Acesso ao banco só dentro da camada de serviço, sem _lazy loading_ escondido em controllers |
+- **Motor de análise em Java puro**: a regra central não depende do framework e é testável com JUnit simples, sem subir contexto Spring.
+- **Flyway em vez de `ddl-auto`**: esquema versionado em SQL, o mesmo em H2 (modo PostgreSQL) e em PostgreSQL.
+- **DTOs como `record`**: entidades JPA nunca vazam para a API.
+- **`Clock` injetável**: regras que dependem de "hoje" (alertas, datas) ficam testáveis.
+- **Alertas sob demanda**: sem agendador nem estado duplicado; o alerta sempre reflete os dados atuais.
+- **`open-in-view: false`**: acesso ao banco só na camada de serviço.
 
-### Modelo de dados
+### Stack
 
-```mermaid
-erDiagram
-    JOB_OPPORTUNITY ||--o{ JOB_REQUIREMENT : "exige"
-    JOB_OPPORTUNITY ||--o| JOB_APPLICATION : "tem"
-    JOB_APPLICATION ||--o{ SELECTION_STAGE : "etapas"
-    JOB_APPLICATION ||--o{ INTERVIEW : "entrevistas"
-    JOB_APPLICATION ||--o{ CONTACT : "contatos"
-    USER_SKILL {
-        string name
-        string skill_level
-    }
-    JOB_OPPORTUNITY {
-        string title
-        string company
-        string work_mode
-        decimal salary_min
-        date deadline
-    }
-    JOB_REQUIREMENT {
-        string name
-        boolean mandatory
-        string min_level
-    }
-    JOB_APPLICATION {
-        string status
-        date applied_at
-        date follow_up_date
-    }
-```
+Java 17 · Spring Boot 3.3.5 (Web, Data JPA, Validation, Actuator) · Flyway · H2 (padrão/demo) e PostgreSQL 16 (perfil `postgres`/Docker) · springdoc-openapi 2.6.0 (Swagger UI) · HTML5/CSS3/JavaScript puro na interface · Docker multi-stage (runtime com usuário sem privilégios).
 
-## 🔌 API
+## Testes e CI
 
-Documentação interativa completa em **`/swagger-ui.html`**. Resumo:
+**37 testes automatizados** (contagem de métodos `@Test` no código):
 
-| Recurso | Endpoints |
-|---|---|
-| **Competências** | `GET/POST /api/skills` · `PUT/DELETE /api/skills/{id}` |
-| **Vagas** | `GET/POST /api/jobs` · `GET/PUT/DELETE /api/jobs/{id}` |
-| **Análise de lacunas** | `GET /api/jobs/{id}/gap-analysis` · `GET /api/gap-analysis/ranking` · `GET /api/gap-analysis/study-priorities` |
-| **Extração de requisitos** | `POST /api/jobs/extract-requirements` |
-| **Candidaturas** | `GET/POST /api/applications` · `GET/PUT/DELETE /api/applications/{id}` · `POST /api/applications/{id}/status` |
-| **Etapas** | `GET/POST /api/applications/{id}/stages` · `PUT/DELETE …/stages/{stageId}` |
-| **Entrevistas** | `GET/POST /api/applications/{id}/interviews` · `PUT/DELETE …/interviews/{interviewId}` |
-| **Contatos** | `GET/POST /api/applications/{id}/contacts` · `PUT/DELETE …/contacts/{contactId}` |
-| **Painel** | `GET /api/stats` · `GET /api/alerts?days=7` |
-
-Busca com filtros combinados:
-
-```bash
-curl "http://localhost:8080/api/jobs?technology=java&technology=postgres&workMode=REMOTE&location=fortaleza&sortBy=deadline&direction=asc"
-```
-
-Exemplo de erro padronizado (transição de status inválida → `409`):
-
-```json
-{
-  "title": "Regra de negócio violada",
-  "status": 409,
-  "detail": "Transição não permitida: APPLIED → OFFER. Permitidas a partir de APPLIED: [SCREENING, INTERVIEWING, REJECTED, WITHDRAWN]"
-}
-```
-
-## 🧪 Testes
-
-São **37 testes automatizados**, em três níveis:
-
-| Nível | Qtde | O que cobre |
+| Nível | Qtde | Cobertura |
 |---|:--:|---|
-| **Unitários (Java puro)** | 21 | Cálculo do score e pesos, créditos parciais, agregação de lacunas, apelidos do catálogo, extração de requisitos e a máquina de estados |
-| **Integração ponta a ponta** (`MockMvc` + JPA + H2 + Flyway) | 13 | Validação (400), conflitos (409), filtros combinados, sincronização de requisitos, ciclo de vida da candidatura, exclusão em cascata, estatísticas e alertas |
-| **Cenário de demonstração** | 3 | A carga de dados fictícios roda de ponta a ponta e produz exatamente as estatísticas, alertas e ranking esperados |
+| Unitários (Java puro) | 21 | Score e pesos, créditos parciais, agregação de lacunas, apelidos do catálogo, extração de requisitos, máquina de estados |
+| Integração (`MockMvc` + JPA + H2 + Flyway) | 13 | Validação (400), conflitos (409), filtros combinados, sincronização de requisitos, ciclo de vida da candidatura, exclusão em cascata, estatísticas e alertas |
+| Cenário de demonstração | 3 | A carga fictícia produz as estatísticas, alertas e ranking esperados |
 
 ```bash
-mvn test        # roda tudo
-mvn verify      # o mesmo que o CI executa a cada push
+mvn test     # roda a suíte
+mvn verify   # o mesmo comando do CI
 ```
 
-## 🗺️ Roadmap
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em push para `main` e em pull requests: valida a sintaxe do JavaScript da interface (`node --check`) e executa `mvn -B verify` com JDK 17, publicando o relatório do Surefire como artefato.
 
-- [ ] **Camada de LLM opcional** (resumir a descrição da vaga e categorizar requisitos), sempre como _sugestão revisável_, reaproveitando a interface do `RequirementExtractor`
-- [ ] Autenticação (Spring Security + JWT) e multiusuário
+## Limitações e roadmap
+
+**Limitações da versão atual**
+
+- Sem autenticação/autorização e sem isolamento entre usuários: é uma instância individual. Não exponha diretamente à internet nem cadastre dados pessoais/sensíveis sem antes implementar controle de acesso.
+- A interface cobre painel, vagas, candidaturas, lacunas e competências; o detalhamento completo de etapas/entrevistas/contatos está disponível via API.
+- Sem importação automática de vagas, notificações ou integração com portais de emprego.
+
+**Roadmap (ainda não implementado)**
+
+- [ ] Autenticação (Spring Security + JWT) e suporte multiusuário
+- [ ] Detalhamento completo de candidaturas na interface (etapas, entrevistas, contatos)
 - [ ] Testes com Testcontainers (PostgreSQL real) no CI
-- [x] Interface web leve (HTML/CSS/JavaScript) servida pelo Spring Boot
-- [x] Edição e exclusão de oportunidades pela interface
-- [x] Edição de follow-up/anotações e exclusão de candidaturas pela interface
-- [ ] Detalhamento completo de candidaturas (etapas, entrevistas e contatos)
-- [ ] Autenticação e autorização antes de disponibilizar o produto publicamente
+- [ ] Camada de LLM opcional como sugestão revisável, reaproveitando a interface do extrator de requisitos
 - [ ] Notificações de alertas por e-mail
 - [ ] Importação de vagas por link
 
-## 🧰 Stack da interface
+## Autor
 
-| Tecnologia | Uso |
-|---|---|
-| HTML5 | Estrutura das telas |
-| CSS3 | Layout responsivo e identidade visual |
-| JavaScript | Navegação, formulários e consumo da API via Fetch |
-| Spring Boot Static Resources | Entrega da interface na mesma origem da API |
+**HernandesWolf** — [GitHub](https://github.com/HernandesWolf) · [LinkedIn](https://www.linkedin.com/in/ernandes-j-barboza-a455232b5/)
 
-## 🇺🇸 In short (English)
+Projeto construído como estudo aplicado de backend Java/Spring Boot: regras de negócio testáveis, API documentada e decisões de arquitetura registradas neste README.
 
-**VagaRadar** is a Spring Boot 3 / Java 17 REST API for managing a job search: opportunities, applications (with a validated status state machine), selection stages, interviews, contacts, deadline alerts and funnel statistics. Its differentiator is a **deterministic skill-gap engine** (no AI) that scores each job against the user's declared skills, ranks all jobs by fit and suggests what to study first, with a rule-based requirement extractor designed to be swapped or complemented by an LLM later. Persistence uses Flyway-versioned SQL on H2 (zero-config) or PostgreSQL (Docker Compose); the API is documented with OpenAPI/Swagger UI and covered by 37 automated tests.
-
-Quick start: `mvn spring-boot:run -Dspring-boot.run.profiles=demo` → http://localhost:8080/swagger-ui.html
-
-## 👤 Autor
-
-Feito por **[HernandesWolf](https://github.com/HernandesWolf)** como parte da minha jornada de aprendizado em Java e Spring Boot.
-💼 [LinkedIn](https://www.linkedin.com/in/ernandes-j-barboza-a455232b5/)
-
-Se o projeto foi útil ou interessante, uma ⭐ ajuda bastante!
-
-## 📄 Licença
+## Licença
 
 Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
